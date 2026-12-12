@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Contributions pour Marc</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Mur de souvenirs : fond vert-gris clair, encre bleu nuit, accent sarcelle ; une carte par période. */
+:root{--bg:#f1f5f3;--card:#ffffff;--ink:#15262b;--muted:#5d6f74;--line:#d6e0dc;--a:#1f7a6d;--a-soft:#dff0ec;--warn:#b3392f;--on-a:#fff;
+--display:"Fraunces",Georgia,serif;--body:"Figtree",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a1d;--card:#16262a;--ink:#eaf1ef;--muted:#9db1b5;--line:#2a4047;--a:#58c4b3;--a-soft:#1b3a39;--warn:#ff8c80;--on-a:#0b1a1a;color-scheme:dark}}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.5}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 80px}
+header h1{font-family:var(--display);font-weight:700;font-size:clamp(28px,6vw,42px);line-height:1.1;text-wrap:balance}
+header p{margin-top:10px;color:var(--muted);max-width:60ch}
+.gate{max-width:420px;margin:12vh auto 0;padding:0 16px;display:grid;gap:12px}
+.gate h1{font-family:var(--display);font-size:30px}
+.gate input{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--card);width:100%}
+.gate button,.send,.open{background:var(--a);color:var(--on-a);border:none;border-radius:10px;padding:10px 18px;font-weight:600;cursor:pointer;min-height:44px}
+.gate .err{color:var(--warn);font-size:14px;min-height:1.3em}
+.me{margin-top:18px;display:grid;gap:6px;background:var(--a-soft);border-radius:14px;padding:14px 16px}
+.me label{font-weight:600;font-size:14px}
+.me input{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);width:100%;max-width:320px}
+.stats{margin-top:14px;font-size:14px;color:var(--muted)}
+.link{display:inline-block;margin-top:10px;font-size:14px;color:var(--a)}
+</style>
+<div class="gate" id="gate">
+  <h1>Pour Marc</h1>
+  <p style="color:var(--muted)">Cette page est réservée à la famille et aux proches. Saisissez le code reçu pour l'ouvrir.</p>
+  <label for="code" style="font-weight:600;font-size:14px">Code d'accès</label>
+  <input id="code" type="password" autocomplete="off" autocapitalize="none" spellcheck="false">
+  <button id="go" type="button">Ouvrir</button>
+  <div class="err" id="gerr" role="alert"></div>
+</div>
+
+<div class="wrap" id="app" hidden>
+<header>
+  <h1>Pour Marc : vos souvenirs</h1>
+  <p>Marc part à la retraite fin décembre. Ajoutez un souvenir, une blague ou une photo à chaque période de sa carrière. Tout s'affichera dans la rétrospective projetée.</p>
+  <div class="me">
+    <label for="who">Votre prénom</label>
+    <input id="who" autocomplete="given-name" placeholder="Par exemple : Inès">
+    <span style="font-size:13px;color:var(--muted)">Il signera chacune de vos contributions.</span>
+  </div>
+  <p class="stats" id="stats" aria-live="polite">Chargement des contributions…</p>
+  <a class="link" href="demo.html">Voir un aperçu de l'animation</a>
+</header>
+<style>
+h2.sec{font-family:var(--display);font-size:22px;margin:34px 0 4px}
+.sub{color:var(--muted);font-size:14px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px;display:grid;gap:10px}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.per{font-family:var(--display);font-weight:700;font-size:20px}
+.lieu{font-size:13px;font-weight:600;color:var(--a);letter-spacing:.06em;text-transform:uppercase}
+.cnt{font-size:12px;border-radius:999px;background:var(--a-soft);padding:2px 10px}
+.car{font-size:15px}
+.fam{font-size:14px;color:var(--muted);border-left:3px solid var(--a);padding-left:10px}
+</style>
+<section id="periodes"></section>
+<h2 class="sec">Questions libres</h2>
+<p class="sub">Pas d'inspiration ? Répondez à une ou deux questions.</p>
+<section id="questions"></section>
+<style>
+.entries{display:grid;gap:8px}
+.entry{background:var(--bg);border-radius:12px;padding:10px 12px;display:grid;gap:6px}
+.meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.meta b{font-weight:600}
+.pill{border:1px solid var(--line);border-radius:999px;padding:0 8px;font-size:12px;color:var(--muted)}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere}
+.entry img{max-width:100%;max-height:320px;border-radius:10px;justify-self:start;background:var(--line);min-height:40px;min-width:40px}
+.del{margin-left:auto;background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;text-decoration:underline;padding:4px}
+.del.ask{color:var(--warn)}
+.open{justify-self:start}
+.form{display:grid;gap:10px;border-top:1px dashed var(--line);padding-top:12px}
+.form[hidden]{display:none}
+.kinds{display:flex;gap:8px;flex-wrap:wrap}
+.kinds label{border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;font-size:14px}
+.kinds input{position:absolute;opacity:0;pointer-events:none}
+.kinds label:has(input:checked){background:var(--a-soft);border-color:var(--a);font-weight:600}
+.kinds label:has(input:focus-visible){outline:2px solid var(--a)}
+textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);resize:vertical}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.file{font-size:14px}
+.send:disabled{opacity:.5;cursor:default}
+.cancel{background:none;border:none;text-decoration:underline;color:var(--muted);cursor:pointer;padding:8px}
+.msg{font-size:14px;min-height:1.2em}
+.msg.err{color:var(--warn)}
+</style>
+</div>
+
+<script>
+const API_URL="https://ucubbntlfrsonykqhdmo.supabase.co",API_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVjdWJibnRsZnJzb255a3FoZG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwNTk3MTUsImV4cCI6MjExMjYzNTcxNX0.Ch_LLnsWdNU8doleq0ABD7jszEtmxLhBYcu8g4rYvMc",ENC={"s":"EmWsDmX84R4INKoBunUOpQ==","i":"0Fb9BQxJc2nKXCBm","c":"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"};
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let CODE='',TOKEN=store.get('marc_token');
+if(!TOKEN){TOKEN=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2))+'-t';store.set('marc_token',TOKEN)}
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function decrypt(code){
+  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(code.trim().toLowerCase()),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(ENC.s),iterations:200000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(ENC.i)},key,b64(ENC.c));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function rpc(fn,args){
+  const r=await fetch(API_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:API_KEY,Authorization:'Bearer '+API_KEY},body:JSON.stringify(args)});
+  const t=await r.text();
+  if(!r.ok){let m='';try{m=JSON.parse(t).message}catch(e){}throw new Error(m==='code_invalide'?'code_invalide':(m||'Erreur '+r.status))}
+  return t?JSON.parse(t):null;
+}
+async function tryOpen(code,silent){
+  $('gerr').textContent='';
+  try{
+    const data=await decrypt(code);
+    CODE=code.trim().toLowerCase();store.set('marc_code',code.trim());
+    $('gate').hidden=true;$('app').hidden=false;start(data);
+  }catch(e){if(!silent)$('gerr').textContent='Code incorrect. Vérifiez-le et réessayez.';store.del('marc_code')}
+}
+$('go').addEventListener('click',()=>tryOpen($('code').value,false));
+$('code').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
+if(store.get('marc_code'))tryOpen(store.get('marc_code'),true);
+
+function start(data){
+const P=data.P,Q=data.Q;
+const KIND={souvenir:'Souvenir',blague:'Blague'};
+const state={entries:[],sig:{},photos:{}};
+function h(tag,attrs,...kids){const e=document.createElement(tag);for(const k in(attrs||{})){if(k==='class')e.className=attrs[k];else if(k==='text')e.textContent=attrs[k];else if(k.startsWith('on'))e.addEventListener(k.slice(2),attrs[k]);else e.setAttribute(k,attrs[k])}kids.flat().forEach(c=>e.append(c));return e}
+$('who').value=store.get('marc_name');
+$('who').addEventListener('input',()=>store.set('marc_name',$('who').value.trim()));
+async function shrink(file){
+  const url=URL.createObjectURL(file);
+  const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('Image illisible : essayez une photo JPEG ou PNG.'));i.src=url});
+  let w=img.width,hh=img.height;const m=1200;
+  if(Math.max(w,hh)>m){const r=m/Math.max(w,hh);w=Math.round(w*r);hh=Math.round(hh*r)}
+  const c=document.createElement('canvas');c.width=w;c.height=hh;c.getContext('2d').drawImage(img,0,0,w,hh);URL.revokeObjectURL(url);
+  for(const q of [.8,.65,.5]){const d=c.toDataURL('image/jpeg',q);if(d.length<=850000)return d}
+  throw new Error('Photo trop lourde, choisissez-en une plus petite.');
+}
+function composer(key,withKinds){
+  const box=h('div',{class:'form',hidden:''});
+  const msg=h('div',{class:'msg','aria-live':'polite'});
+  const ta=h('textarea',{placeholder:withKinds?'Votre souvenir, ou votre blague':'Votre réponse','aria-label':'Votre texte'});
+  const file=h('input',{type:'file',accept:'image/*',class:'file','aria-label':'Joindre une photo'});
+  const send=h('button',{class:'send',type:'button',text:'Ajouter'});
+  const kinds=h('div',{class:'kinds',role:'radiogroup','aria-label':'Type de contribution'});
+  if(withKinds){Object.keys(KIND).forEach((k,i)=>{const r=h('input',{type:'radio',name:'kind-'+key,value:k});if(i===0)r.checked=true;kinds.append(h('label',{},r,KIND[k]))})}
+  let open;
+  const cancel=h('button',{class:'cancel',type:'button',text:'Annuler',onclick:()=>{box.hidden=true;open.hidden=false}});
+  open=h('button',{class:'open',type:'button',text:'+ Ajouter',onclick:()=>{box.hidden=false;open.hidden=true;ta.focus()}});
+  send.addEventListener('click',async()=>{
+    const name=$('who').value.trim();msg.className='msg';
+    if(!name){msg.textContent='Indiquez votre prénom en haut de la page.';msg.className='msg err';$('who').focus();return}
+    const text=ta.value.trim(),f=file.files[0];
+    if(!text&&!f){msg.textContent='Écrivez un texte ou choisissez une photo.';msg.className='msg err';return}
+    send.disabled=true;msg.textContent=f?'Préparation de la photo…':'Envoi…';
+    try{
+      const photo=f?await shrink(f):'';
+      msg.textContent='Envoi…';
+      const kind=withKinds?(box.querySelector('input[type=radio]:checked')||{}).value||'souvenir':'reponse';
+      await rpc('retraite_add',{p_code:CODE,p_key:key,p_kind:kind,p_body:text,p_author:name,p_token:TOKEN,p_photo:photo});
+      ta.value='';file.value='';msg.textContent='Merci, c\'est enregistré.';box.hidden=true;open.hidden=false;
+      await refresh();
+    }catch(e){msg.textContent='Échec de l\'envoi : '+(e&&e.message?e.message:'réessayez dans un instant.');msg.className='msg err'}
+    send.disabled=false;
+  });
+  box.append(kinds,ta,h('div',{class:'row'},file),h('div',{class:'row'},send,cancel),msg);
+  return h('div',{},open,box);
+}
+const cards={};
+function card(key,head,body){
+  const list=h('div',{class:'entries'});const cnt=h('span',{class:'cnt',text:'0'});
+  const c=h('article',{class:'card'},head(cnt),...body,list,composer(key,!key.startsWith('q')));
+  c.list=list;c.cnt=cnt;return c;
+}
+P.forEach(p=>{const c=card(p.k,cnt=>h('div',{class:'top'},h('div',{},h('div',{class:'lieu',text:p.lieu}),h('div',{class:'per',text:p.per})),cnt),[h('p',{class:'car',text:p.car}),p.fam?h('p',{class:'fam',text:p.fam}):''].filter(Boolean));cards[p.k]=c;$('periodes').append(c)});
+Q.forEach(q=>{const c=card(q.k,cnt=>h('div',{class:'top'},h('div',{class:'per',text:q.t,style:'font-size:17px'}),cnt),[]);cards[q.k]=c;$('questions').append(c)});
+async function loadPhoto(id,img){
+  if(state.photos[id]){img.src=state.photos[id];return}
+  try{const d=await rpc('retraite_photo',{p_code:CODE,p_id:id});if(d&&d.startsWith('data:image/')){state.photos[id]=d;img.src=d}}catch(e){img.alt='Photo indisponible'}
+}
+function entryEl(e){
+  const del=h('button',{class:'del',type:'button',text:'Supprimer'});
+  del.addEventListener('click',async()=>{
+    if(!del.classList.contains('ask')){del.classList.add('ask');del.textContent='Confirmer la suppression';return}
+    try{await rpc('retraite_delete',{p_code:CODE,p_id:e.id,p_token:TOKEN});await refresh()}catch(x){del.textContent='Échec, réessayez'}
+  });
+  const el=h('div',{class:'entry'},h('div',{class:'meta'},h('b',{text:e.author||'Anonyme'}),e.kind&&KIND[e.kind]?h('span',{class:'pill',text:KIND[e.kind]}):'',e.mine?del:''));
+  if(e.text)el.append(h('div',{class:'txt',text:e.text}));
+  if(e.photo){const img=h('img',{alt:'Photo ajoutée par '+(e.author||'un contributeur'),width:'240',height:'180'});el.append(img);loadPhoto(e.id,img)}
+  return el;
+}
+function render(){
+  const by={};state.entries.forEach(e=>{(by[e.key]=by[e.key]||[]).push(e)});
+  Object.keys(cards).forEach(k=>{
+    const list=(by[k]||[]).sort((a,b)=>a.at-b.at);
+    const sig=list.map(e=>e.id+e.text+e.author+e.mine).join('|');
+    cards[k].cnt.textContent=list.length+(list.length>1?' contributions':' contribution');
+    if(state.sig[k]===sig)return;state.sig[k]=sig;
+    cards[k].list.replaceChildren(...list.map(entryEl));
+  });
+  const names=[...new Set(state.entries.map(e=>e.author).filter(Boolean))];
+  $('stats').textContent=state.entries.length?state.entries.length+' contributions de '+names.length+' personne'+(names.length>1?'s':'')+' : '+names.join(', ')+'.':'Aucune contribution pour l\'instant : soyez le premier.';
+}
+async function refresh(){
+  try{state.entries=await rpc('retraite_list',{p_code:CODE,p_token:TOKEN});render()}
+  catch(e){if(e.message==='code_invalide'){store.del('marc_code');location.reload()}else $('stats').textContent='Chargement impossible pour le moment : '+e.message}
+}
+refresh();
+setInterval(()=>{if(!document.hidden)refresh()},20000);
+}
+</script>
+</body>
+</html>
